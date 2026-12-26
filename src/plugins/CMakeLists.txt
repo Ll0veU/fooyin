@@ -3,6 +3,7 @@ include(FooyinPluginSelection)
 set(FOOYIN_KNOWN_PLUGINS
     alsa
     cdda
+    coreaudio
     discord
     equaliser
     fileops
@@ -100,7 +101,7 @@ if(WIN32)
 endif()
 
 if(APPLE)
-    list(APPEND FOOYIN_DEFAULT_PLUGINS nowplaying)
+    list(APPEND FOOYIN_DEFAULT_PLUGINS coreaudio nowplaying)
 endif()
 
 fooyin_resolve_plugin_selection(
@@ -187,6 +188,7 @@ else()
 endif()
 
 if(APPLE)
+    fooyin_add_selected_plugin(coreaudio)
     fooyin_add_selected_plugin(nowplaying)
 else()
     if("nowplaying" IN_LIST FOOYIN_RESOLVED_PLUGINS)
