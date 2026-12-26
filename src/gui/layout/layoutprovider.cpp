@@ -665,23 +665,49 @@ void LayoutProvider::importLayout(QWidget* parent)
 
 bool LayoutProvider::exportLayout(const FyLayout& layout, const QString& path)
 {
-    QString filepath{path};
-    if(!filepath.contains(u".fyl"_s)) {
+    QString filepath{path.trimmed()};
+    if(filepath.isEmpty()) {
+        return false;
+    }
+    if(!filepath.endsWith(u".fyl"_s, Qt::CaseInsensitive)) {
         filepath += u".fyl"_s;
     }
 
-    QSaveFile file{filepath};
-    if(!file.open(QIODevice::WriteOnly)) {
+    const QFileInfo fileInfo{filepath};
+    if(!QDir().mkpath(fileInfo.absolutePath())) {
+        qCWarning(LAYOUT_PROV) << "Failed to create layout directory:" << fileInfo.absolutePath();
         return false;
     }
 
     const QByteArray json = QJsonDocument(layout.json()).toJson();
 
-    if(file.write(json) != json.size() || !file.commit()) {
-        return false;
+    bool written{false};
+    QSaveFile saveFile{filepath};
+    if(saveFile.open(QIODevice::WriteOnly)) {
+        if(saveFile.write(json) == json.size() && saveFile.commit()) {
+            written = true;
+        }
+        else {
+            qCWarning(LAYOUT_PROV) << "Failed to commit layout file:" << filepath << saveFile.errorString();
+            saveFile.cancelWriting();
+        }
+    }
+    else {
+        qCWarning(LAYOUT_PROV) << "Failed to open QSaveFile for layout:" << filepath << saveFile.errorString();
     }
 
-    const QFileInfo fileInfo{filepath};
+    if(!written) {
+        QFile directFile{filepath};
+        if(!directFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            qCWarning(LAYOUT_PROV) << "Failed to open layout file for writing:" << filepath << directFile.errorString();
+            return false;
+        }
+        if(directFile.write(json) != json.size() || !directFile.flush()) {
+            qCWarning(LAYOUT_PROV) << "Failed to write layout file:" << filepath << directFile.errorString();
+            return false;
+        }
+    }
+
     if(Utils::File::isSamePath(fileInfo.absolutePath(), Gui::layoutsPath())) {
         auto currLayout = p->layout(layout.name());
         if(currLayout != p->m_layouts.end()) {

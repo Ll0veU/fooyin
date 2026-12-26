@@ -37,6 +37,20 @@
 using namespace Qt::StringLiterals;
 
 namespace Fooyin {
+namespace {
+QString normalisePathInput(QString path)
+{
+    path = path.trimmed();
+    if(path == u"~"_s) {
+        return QDir::homePath();
+    }
+    if(path.startsWith(u"~/"_s)) {
+        return QDir::homePath() + path.sliced(1);
+    }
+    return path;
+}
+} // namespace
+
 ExportLayoutDialog::ExportLayoutDialog(EditableLayout* editableLayout, LayoutProvider* layoutProvider,
                                        SettingsManager* settings, QWidget* parent)
     : QDialog{parent}
@@ -63,7 +77,7 @@ ExportLayoutDialog::ExportLayoutDialog(EditableLayout* editableLayout, LayoutPro
     auto* pathLabel = new QLabel(tr("Path") + u":"_s, this);
 
     auto* browseButton = new QPushButton(tr("&Browse…"), this);
-    QObject::connect(browseButton, &QPushButton::pressed, this, &ExportLayoutDialog::exportLayout);
+    QObject::connect(browseButton, &QPushButton::clicked, this, &ExportLayoutDialog::exportLayout);
 
     m_pathEdit->setPlaceholderText(Gui::layoutsPath());
 
@@ -71,14 +85,15 @@ ExportLayoutDialog::ExportLayoutDialog(EditableLayout* editableLayout, LayoutPro
     if(QPushButton* okButton = buttonBox->button(QDialogButtonBox::Ok)) {
         okButton->setText(tr("&Save"));
         auto updateSaveButton = [this, okButton] {
-            okButton->setEnabled(!m_nameEdit->text().isEmpty() && !m_pathEdit->text().isEmpty()
-                                 && QDir::isAbsolutePath(m_pathEdit->text()));
+            const QString rawPath = normalisePathInput(m_pathEdit->text());
+            const bool validPath  = rawPath.isEmpty() || QDir::isAbsolutePath(rawPath);
+            okButton->setEnabled(!m_nameEdit->text().trimmed().isEmpty() && validPath);
         };
         updateSaveButton();
         QObject::connect(m_nameEdit, &QLineEdit::textChanged, this, [updateSaveButton] { updateSaveButton(); });
         QObject::connect(m_pathEdit, &QLineEdit::textChanged, this, [updateSaveButton] { updateSaveButton(); });
     }
-    QObject::connect(buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    QObject::connect(buttonBox, &QDialogButtonBox::accepted, this, &ExportLayoutDialog::accept);
     QObject::connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
     int row{0};
@@ -142,13 +157,18 @@ void ExportLayoutDialog::accept()
         layout.setThemeOptions(themeOptions);
     }
 
-    if(QFileInfo(m_pathEdit->text()).isDir() && !m_pathEdit->text().endsWith(QDir::separator())) {
-        m_pathEdit->setText(m_pathEdit->text() + QDir::separator());
+    const QString name = m_nameEdit->text().trimmed();
+    QString targetPath = normalisePathInput(m_pathEdit->text());
+    if(targetPath.isEmpty()) {
+        targetPath = Gui::layoutsPath();
     }
 
-    const bool success = m_layoutProvider->exportLayout(layout, QFileInfo(m_pathEdit->text()).isDir()
-                                                                    ? m_pathEdit->text().append(m_nameEdit->text())
-                                                                    : m_pathEdit->text());
+    const QFileInfo targetInfo{targetPath};
+    if(targetInfo.isDir() || targetPath.endsWith(u'/') || targetPath.endsWith(QDir::separator())) {
+        targetPath = QDir{targetPath}.filePath(name);
+    }
+
+    const bool success = m_layoutProvider->exportLayout(layout, targetPath);
     if(success) {
         QDialog::accept();
         return;
@@ -159,15 +179,23 @@ void ExportLayoutDialog::accept()
 
 void ExportLayoutDialog::exportLayout()
 {
-    const QString path = !m_pathEdit->text().isEmpty() ? m_pathEdit->text() : Gui::layoutsPath() + m_nameEdit->text();
-    const QString saveFile = QFileDialog::getSaveFileName(this, tr("Save Layout"), path, tr("fooyin Layout (*.fyl)"),
-                                                          nullptr, QFileDialog::DontResolveSymlinks);
+    const QString currentPath = normalisePathInput(m_pathEdit->text());
+    const QString name        = m_nameEdit->text().trimmed();
+    const QString suggested
+        = !name.isEmpty() ? (name.endsWith(u".fyl"_s, Qt::CaseInsensitive) ? name : name + u".fyl"_s) : u"layout.fyl"_s;
+    QString initialPath = currentPath.isEmpty() ? QDir{Gui::layoutsPath()}.filePath(suggested) : currentPath;
+    if(QFileInfo{initialPath}.isDir()) {
+        initialPath = QDir{initialPath}.filePath(suggested);
+    }
+
+    const QString saveFile
+        = QFileDialog::getSaveFileName(this, tr("Save Layout"), initialPath, tr("fooyin Layout (*.fyl)"));
     if(saveFile.isEmpty()) {
         return;
     }
 
     m_pathEdit->setText(saveFile);
-    if(m_nameEdit->text().isEmpty()) {
+    if(m_nameEdit->text().trimmed().isEmpty()) {
         const QFileInfo info{saveFile};
         m_nameEdit->setText(info.completeBaseName());
     }
