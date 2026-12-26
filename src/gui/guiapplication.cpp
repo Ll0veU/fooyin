@@ -1370,7 +1370,9 @@ void GuiApplication::registerActions()
     auto* removeCmd      = m_actionManager->registerAction(removePlaylist, Constants::Actions::RemovePlaylist);
     removeCmd->setCategories({tr("Playlist")});
     removeCmd->setDescription(tr("Remove Current Playlist"));
+#ifndef Q_OS_MACOS
     removeCmd->setDefaultShortcut(QKeySequence{Qt::CTRL | Qt::Key_W});
+#endif
     QObject::connect(removePlaylist, &QAction::triggered, m_mainWindow.get(), [this] {
         if(auto* currentPlaylist = m_playlistController->currentPlaylist()) {
             m_playlistController->removePlaylist(currentPlaylist->id(), m_mainWindow.get());

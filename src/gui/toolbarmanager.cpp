@@ -77,7 +77,20 @@ ToolbarManager::ToolbarManager(QMainWindow* window, QMenuBar* menuBar, ActionMan
     m_menuToolbar->setAllowedAreas(Qt::TopToolBarArea | Qt::BottomToolBarArea);
     m_menuToolbar->toggleViewAction()->setVisible(false);
 
-    m_window->setMenuBar(m_menuBar);
+#ifdef Q_OS_MACOS
+    if(m_menuBarNative) {
+        m_menuBar->setNativeMenuBar(false);
+        m_systemMenuBar = std::make_unique<QMenuBar>();
+        m_menuBar->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
+        m_menuAction = m_menuToolbar->addWidget(m_menuBar);
+        m_menuAction->setVisible(true);
+        m_menuBar->installEventFilter(this);
+    }
+    else
+#endif
+    {
+        m_window->setMenuBar(m_menuBar);
+    }
     m_window->addToolBar(Qt::TopToolBarArea, m_menuToolbar);
 
     m_menuBarMovableCommand->setCategories({tr("Layout")});
@@ -284,6 +297,17 @@ void ToolbarManager::setMenuVisible(bool visible)
 
 bool ToolbarManager::eventFilter(QObject* watched, QEvent* event)
 {
+#ifdef Q_OS_MACOS
+    if(watched == m_menuBar && m_systemMenuBar && m_menuVisible && !m_menuInToolbar) {
+        if(event->type() == QEvent::ActionAdded) {
+            auto* actionEvent = static_cast<QActionEvent*>(event);
+            m_systemMenuBar->insertAction(actionEvent->before(), actionEvent->action());
+        }
+        else if(event->type() == QEvent::ActionRemoved) {
+            m_systemMenuBar->removeAction(static_cast<QActionEvent*>(event)->action());
+        }
+    }
+#endif
     if(event->type() == QEvent::PaletteChange || event->type() == QEvent::StyleChange) {
         if(auto* toolbar = qobject_cast<QToolBar*>(watched); toolbar && entryFor(toolbar)) {
             QMetaObject::invokeMethod(
@@ -329,6 +353,13 @@ void ToolbarManager::setEditing(bool editing)
 
 void ToolbarManager::setMenuInToolbar(bool inToolbar)
 {
+#ifdef Q_OS_MACOS
+    if(m_systemMenuBar) {
+        m_menuInToolbar = inToolbar;
+        updateMenuVisibility();
+        return;
+    }
+#endif
     if(std::exchange(m_menuInToolbar, inToolbar) != inToolbar) {
         if(inToolbar) {
             m_menuBar->setNativeMenuBar(false);
@@ -371,6 +402,20 @@ void ToolbarManager::setToolbarsLocked(bool locked)
 
 void ToolbarManager::updateMenuVisibility()
 {
+#ifdef Q_OS_MACOS
+    if(m_systemMenuBar) {
+        const bool showInToolbar = m_menuVisible && m_menuInToolbar;
+        if(m_menuVisible && !showInToolbar) {
+            m_systemMenuBar->addActions(m_menuBar->actions());
+        }
+        else {
+            m_systemMenuBar->clear();
+        }
+        m_menuToolbar->setVisible(showInToolbar);
+        m_menuBar->setVisible(showInToolbar);
+        return;
+    }
+#endif
     m_menuBar->setVisible(m_menuVisible);
     m_menuToolbar->setVisible(m_menuVisible && m_menuInToolbar);
 }

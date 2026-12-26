@@ -74,6 +74,14 @@ MainWindow::MainWindow(ActionManager* actionManager, MainMenuBar* menubar, Music
 {
     setAcceptDrops(true);
     qApp->installEventFilter(this);
+#ifdef Q_OS_MACOS
+    addAction(tr("Close Window"), QKeySequence::Close, this, [this] { hideToTray(true); });
+    QObject::connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if(state == Qt::ApplicationActive && isHidden() && m_state == Hidden && !m_hasQuit) {
+            hideToTray(false);
+        }
+    });
+#endif
 
     actionManager->setMainWindow(this);
     m_toolbarManager
@@ -311,6 +319,10 @@ void MainWindow::closeEvent(QCloseEvent* event)
 {
     if(!m_isHiding) {
         if(event->spontaneous()) {
+#ifdef Q_OS_MACOS
+            m_prevState = std::exchange(m_state, Hidden);
+            saveWindowGeometry();
+#else
             const bool canHide = m_settings->value<Settings::Gui::Internal::ShowTrayIcon>()
                               && m_settings->value<Settings::Gui::Internal::TrayOnClose>();
             if(!isHidden() && QSystemTrayIcon::isSystemTrayAvailable() && canHide) {
@@ -319,6 +331,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
             else {
                 exit();
             }
+#endif
         }
         else {
             exit();
@@ -348,13 +361,13 @@ bool MainWindow::handleHiddenMenuKeyEvent(QKeyEvent* event)
 {
     if(event->key() == Qt::Key_F10 && event->modifiers() == Qt::NoModifier) {
         if(event->type() == QEvent::KeyPress && !event->isAutoRepeat()) {
-            if(m_settings->value<Settings::Gui::ShowMenuBar>()) {
-                const auto menuActions = menuBar()->actions();
+            auto* bar = m_mainMenu->menuBar();
+            if(bar->isVisible()) {
+                const auto menuActions = bar->actions();
                 for(auto* action : menuActions) {
                     if(action->isVisible() && action->isEnabled() && action->menu()) {
-                        menuBar()->setActiveAction(action);
-                        const QPoint menuPosition
-                            = menuBar()->mapToGlobal(menuBar()->actionGeometry(action).bottomLeft());
+                        bar->setActiveAction(action);
+                        const QPoint menuPosition = bar->mapToGlobal(bar->actionGeometry(action).bottomLeft());
                         action->menu()->popup(menuPosition);
                         break;
                     }
@@ -394,7 +407,7 @@ bool MainWindow::handleHiddenMenuKeyEvent(QKeyEvent* event)
     m_altPressed = false;
 
     const QKeySequence pressedKey = event->keyCombination();
-    const auto menuActions        = menuBar()->actions();
+    const auto menuActions        = m_mainMenu->menuBar()->actions();
     for(auto* action : menuActions) {
         if(action->isVisible() && action->isEnabled() && action->menu()
            && QKeySequence::mnemonic(action->text()) == pressedKey) {

@@ -109,6 +109,9 @@ FileMenu::FileMenu(ActionManager* actionManager, QObject* parent)
     auto* quitCommand = m_actionManager->registerAction(quit, Constants::Actions::Exit);
     quitCommand->setCategories(fileCategory);
     quitCommand->setDefaultShortcut(QKeySequence::Quit);
+#ifdef Q_OS_MACOS
+    quitCommand->action()->setMenuRole(QAction::QuitRole);
+#endif
     fileMenu->addAction(quitCommand, Actions::Groups::Three);
     QObject::connect(quit, &QAction::triggered, this, &FileMenu::requestExit);
 }

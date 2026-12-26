@@ -33,11 +33,16 @@
 #include <kdsingleapplication.h>
 
 #include <QApplication>
+#ifdef Q_OS_MACOS
+#include <QFileOpenEvent>
+#include <QTimer>
+#endif
 #include <QLoggingCategory>
 
 #include <QSurfaceFormat>
 
 #include <iostream>
+#include <utility>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -46,6 +51,45 @@
 using namespace Qt::StringLiterals;
 
 namespace {
+#ifdef Q_OS_MACOS
+class FinderOpenEvents final : public QObject
+{
+public:
+    FinderOpenEvents()
+    {
+        m_batch.setSingleShot(true);
+        qApp->installEventFilter(this);
+    }
+
+    void start(Fooyin::GuiApplication* gui)
+    {
+        QObject::connect(&m_batch, &QTimer::timeout, gui, [this, gui] {
+            gui->raise();
+            gui->openFiles(std::exchange(m_files, {}), Fooyin::FileOpenAction::Default);
+        });
+        if(!m_files.isEmpty()) {
+            m_batch.start();
+        }
+    }
+
+private:
+    bool eventFilter(QObject* object, QEvent* event) override
+    {
+        if(object == qApp && event->type() == QEvent::FileOpen) {
+            const auto url = static_cast<QFileOpenEvent*>(event)->url();
+            if(url.isLocalFile()) {
+                m_files.append(url);
+                m_batch.start();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    QList<QUrl> m_files;
+    QTimer m_batch;
+};
+#endif
 void configureOpenGLSurfaceFormat()
 {
     QSurfaceFormat format{QSurfaceFormat::defaultFormat()};
@@ -286,6 +330,9 @@ int main(int argc, char** argv)
     }
 
     const QApplication app{argc, argv};
+#ifdef Q_OS_MACOS
+    FinderOpenEvents finder;
+#endif
     Fooyin::MessageHandler::install();
 
     KDSingleApplication instance{QCoreApplication::applicationName(),
@@ -308,6 +355,16 @@ int main(int argc, char** argv)
         Qt::SingleShotConnection);
 
     guiApp.startup();
+#ifdef Q_OS_MACOS
+    if(coreApp.isPlaybackQueueReady()) {
+        finder.start(&guiApp);
+    }
+    else {
+        QObject::connect(
+            &coreApp, &Fooyin::Application::playbackQueueReady, &guiApp, [&] { finder.start(&guiApp); },
+            Qt::SingleShotConnection);
+    }
+#endif
 
     // Playback commands must follow both playlist population and queue restoration
     const auto parseWhenReady = [&](const CommandLine& command) {

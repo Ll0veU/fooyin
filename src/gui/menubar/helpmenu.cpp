@@ -61,6 +61,9 @@ HelpMenu::HelpMenu(ActionManager* actionManager, QObject* parent)
     QObject::connect(faq, &QAction::triggered, this,
                      [] { QDesktopServices::openUrl(QString::fromLatin1(Constants::Urls::Faq)); });
 
+#ifdef Q_OS_MACOS
+    m_aboutAction->setMenuRole(QAction::AboutRole);
+#endif
     m_aboutAction->setIcon(Gui::applicationIcon());
     m_aboutAction->setStatusTip(tr("Open the about dialog"));
     QObject::connect(m_aboutAction, &QAction::triggered, this, &HelpMenu::showAboutDialog);

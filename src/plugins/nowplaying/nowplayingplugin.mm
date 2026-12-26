@@ -223,7 +223,7 @@ void NowPlayingPlugin::updateNowPlayingInfo()
 
     const auto& track = playlistTrack.track;
 
-    M_NOW_PLAYING_INFO[MPMediaItemPropertyTitle] = track.title().toNSString();
+    M_NOW_PLAYING_INFO[MPMediaItemPropertyTitle] = track.effectiveTitle().toNSString();
     M_NOW_PLAYING_INFO[MPMediaItemPropertyArtist] = track.artists().join(u", "_s).toNSString();
     M_NOW_PLAYING_INFO[MPMediaItemPropertyAlbumTitle] = track.album().toNSString();
     M_NOW_PLAYING_INFO[MPMediaItemPropertyPlaybackDuration] = @(track.duration() / 1000.0);

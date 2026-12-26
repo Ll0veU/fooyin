@@ -83,7 +83,12 @@ EditMenu::EditMenu(ActionManager* actionManager, SortingRegistry* sortingRegistr
     openSettings->setStatusTip(tr("Open the settings dialog"));
     auto* settingsCommand = actionManager->registerAction(openSettings, Constants::Actions::Settings);
     settingsCommand->setCategories(editCategory);
+#ifdef Q_OS_MACOS
+    settingsCommand->action()->setMenuRole(QAction::PreferencesRole);
+    settingsCommand->setDefaultShortcut(QKeySequence::Preferences);
+#else
     settingsCommand->setDefaultShortcut(QKeySequence{Qt::CTRL | Qt::Key_P});
+#endif
     editMenu->addSeparator(Actions::Groups::Three);
     editMenu->addAction(settingsCommand, Actions::Groups::Three);
     QObject::connect(openSettings, &QAction::triggered, m_settings->settingsDialog(), &SettingsDialogController::open);

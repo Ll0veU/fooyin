@@ -25,6 +25,7 @@
 #include <QPointer>
 #include <QSizePolicy>
 
+#include <memory>
 #include <vector>
 
 class QMainWindow;
@@ -110,6 +111,9 @@ private:
 
     QMainWindow* m_window;
     QMenuBar* m_menuBar;
+#ifdef Q_OS_MACOS
+    std::unique_ptr<QMenuBar> m_systemMenuBar;
+#endif
     WidgetProvider* m_widgetProvider;
     SettingsManager* m_settings;
     QToolBar* m_menuToolbar;

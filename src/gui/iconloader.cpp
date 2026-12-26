@@ -127,15 +127,17 @@ public:
     [[nodiscard]] static QPixmap pixmap(const QString& iconName, const QSize& size)
     {
         const auto [primaryTheme, fallbackTheme] = currentThemes();
-        const QString key
-            = u"ThemeIcon|%1|%2|%3|%4x%5"_s.arg(iconName, primaryTheme, fallbackTheme).arg(size.width(), size.height());
+        const qreal dpr                          = qApp->devicePixelRatio();
+        const QString key = u"ThemeIcon|%1|%2|%3|%4x%5@%6"_s.arg(iconName, primaryTheme, fallbackTheme)
+                                .arg(size.width(), size.height())
+                                .arg(dpr);
 
         QPixmap pixmap;
         if(QPixmapCache::find(key, &pixmap)) {
             return pixmap;
         }
 
-        pixmap = icon(iconName).pixmap(size);
+        pixmap = icon(iconName).pixmap(size, dpr);
         QPixmapCache::insert(key, pixmap);
         return pixmap;
     }
@@ -171,7 +173,7 @@ QIcon applicationIcon()
 
     QIcon icon;
     const QString suffix = state.option == ApplicationIconOption::Typographic ? u"-typographic"_s : QString{};
-    for(const int size : {16, 22, 32, 48, 64, 128, 256, 512}) {
+    for(const int size : {512, 256, 128, 64, 48, 32, 22, 16}) {
         icon.addFile(u":/icons/%1-fooyin%2.png"_s.arg(size).arg(suffix), QSize{size, size});
     }
     return icon;
