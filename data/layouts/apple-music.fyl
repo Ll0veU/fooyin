@@ -1,0 +1,157 @@
+{
+    "Name": "Apple Music",
+    "Widgets": [
+        {
+            "SplitterVertical": {
+                "Locked": [
+                    true,
+                    false,
+                    true
+                ],
+                "State": "AAAA/wAAAAEAAAADAAAAOAAAAwwAAAAWAP////8BAAAAAgA=",
+                "Widgets": [
+                    {
+                        "SplitterHorizontal": {
+                            "Locked": [
+                                true,
+                                true,
+                                false,
+                                true,
+                                false,
+                                true,
+                                true
+                            ],
+                            "Spacing": 8,
+                            "State": "AAAA/wAAAAEAAAAHAAAASAAAAHAAAABQAAACMAAAAFAAAACWAAAAJAD/////AQAAAAEA",
+                            "Widgets": [
+                                {
+                                    "PlaylistControls": {}
+                                },
+                                {
+                                    "PlayerControls": {
+                                        "ShowNext": true,
+                                        "ShowPause": false,
+                                        "ShowPlay": false,
+                                        "ShowPlayPause": true,
+                                        "ShowPrevious": true,
+                                        "ShowRandomTrack": false,
+                                        "ShowStop": false
+                                    }
+                                },
+                                {
+                                    "Spacer": {}
+                                },
+                                {
+                                    "SplitterHorizontal": {
+                                        "Locked": [
+                                            true,
+                                            false
+                                        ],
+                                        "Spacing": 6,
+                                        "State": "AAAA/wAAAAEAAAACAAAAMAAAAfoA/////wEAAAABAA==",
+                                        "Widgets": [
+                                            {
+                                                "ArtworkPanel": {
+                                                    "ArtworkScaling": 0,
+                                                    "Style": 0,
+                                                    "TrackPreference": 0
+                                                }
+                                            },
+                                            {
+                                                "SplitterVertical": {
+                                                    "Locked": [
+                                                        true,
+                                                        true
+                                                    ],
+                                                    "Spacing": 0,
+                                                    "State": "AAAA/wAAAAEAAAACAAAAHgAAABYA/////wEAAAACAA==",
+                                                    "Widgets": [
+                                                        {
+                                                            "ScriptDisplay": {
+                                                                "HorizontalAlignment": 4,
+                                                                "Script": "<b>$if2(%title%,fooyin)</b>[$crlf()<alpha=170>$join( — ,%artist%,%album%)</alpha>]",
+                                                                "ShowScrollbar": false,
+                                                                "TrackPreference": 0,
+                                                                "VerticalAlignment": 128
+                                                            }
+                                                        },
+                                                        {
+                                                            "SeekBar": {
+                                                                "ShowLabels": true,
+                                                                "ShowRemainingTime": true
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "Spacer": {}
+                                },
+                                {
+                                    "VolumeControls": {
+                                        "Mode": 3
+                                    }
+                                },
+                                {
+                                    "LoveControl": {}
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "SplitterHorizontal": {
+                            "Locked": [
+                                true,
+                                false
+                            ],
+                            "State": "AAAA/wAAAAEAAAACAAAA7AAABLMA/////wEAAAABAA==",
+                            "Widgets": [
+                                {
+                                    "SplitterVertical": {
+                                        "Locked": [
+                                            true,
+                                            false,
+                                            false
+                                        ],
+                                        "Spacing": 4,
+                                        "State": "AAAA/wAAAAEAAAADAAAAIgAAAZoAAAFKAP////8BAAAAAgA=",
+                                        "Widgets": [
+                                            {
+                                                "SearchBar": {
+                                                    "AutoSearch": true,
+                                                    "SearchMode": 0
+                                                }
+                                            },
+                                            {
+                                                "LibraryTree": {}
+                                            },
+                                            {
+                                                "PlaylistOrganiser": {}
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "Playlist": {
+                                        "AlternatingRows": true,
+                                        "Columns": "8|1|7:2|2|5|21|6:2|0:2",
+                                        "CustomColumns": true,
+                                        "Preset": 0,
+                                        "ShowHeader": true,
+                                        "SingleMode": false
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "StatusBar": {}
+                    }
+                ]
+            }
+        }
+    ]
+}

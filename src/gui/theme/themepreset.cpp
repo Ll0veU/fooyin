@@ -89,13 +89,17 @@ ThemePresetRegistry::ThemePresetRegistry(ThemePart part, ThemeRegistry* themes, 
 
 void ThemePresetRegistry::loadDefaults()
 {
-    if(m_part != ThemePart::Colours) {
+    if(m_part != ThemePart::Colours && m_part != ThemePart::Appearance) {
         return;
     }
 
     const auto items = m_themes->items();
     for(const auto& theme : items) {
-        if(theme.isDefault && !theme.colours.isEmpty()) {
+        if(!theme.isDefault) {
+            continue;
+        }
+        if((m_part == ThemePart::Colours && !theme.colours.isEmpty())
+           || (m_part == ThemePart::Appearance && !theme.appearance.isEmpty())) {
             addDefaultItem(extractThemePart(theme, m_part));
         }
     }

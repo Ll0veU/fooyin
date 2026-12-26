@@ -20,6 +20,7 @@
 #include <gui/theme/themeregistry.h>
 
 #include <QFontDatabase>
+#include <QJsonObject>
 
 using namespace Qt::StringLiterals;
 
@@ -83,6 +84,330 @@ FyTheme makeTheme(const QString& name, int id, int index, const ThemeColours& co
                      {PaletteKey{QPalette::PlaceholderText}, QColor(colours.placeholderText)}};
 
     return theme;
+}
+
+QJsonObject colourRef(const QString& hex)
+{
+    return {{u"colour"_s, hex}};
+}
+
+QJsonObject roleRef(const QString& role)
+{
+    return {{u"role"_s, role}};
+}
+
+QJsonObject makeAppleMusicAppearance(bool dark)
+{
+    const QString accent           = u"#fa233b"_s;
+    const QString divider          = dark ? u"#38383a"_s : u"#d8d8dc"_s;
+    const QString grooveBg         = dark ? u"#48484a"_s : u"#d1d1d6"_s;
+    const QString grooveFilled     = dark ? u"#b0b0b6"_s : u"#6e6e73"_s;
+    const QString handleBg         = dark ? u"#e5e5ea"_s : u"#ffffff"_s;
+    const QString handleBorder     = dark ? u"#5c5c60"_s : u"#c7c7cc"_s;
+    const QString inputBg          = dark ? u"#1c1c1e"_s : u"#e5e5ea"_s;
+    const QString inputBorder      = dark ? u"#3a3a3c"_s : u"#d1d1d6"_s;
+    const QString inputHoverBorder = dark ? u"#545458"_s : u"#bcbcc2"_s;
+    const QString inputFocusBg     = dark ? u"#1a1a1c"_s : u"#ffffff"_s;
+    const QString thumbBg          = dark ? u"#8e8e93"_s : u"#6e6e73"_s;
+    const QString thumbHoverBg     = dark ? u"#aeaeb2"_s : u"#48484a"_s;
+    const QString thumbPressBg     = dark ? u"#d1d1d6"_s : u"#3a3a3c"_s;
+
+    return {
+        {u"transitionDuration"_s, 100},
+        {u"layout"_s,
+         QJsonObject{
+             {u"horizontalSpacing"_s, 4},
+             {u"verticalSpacing"_s, 4},
+             {u"leftMargin"_s, 0},
+             {u"topMargin"_s, 0},
+             {u"rightMargin"_s, 0},
+             {u"bottomMargin"_s, 0},
+         }},
+        {u"frame"_s,
+         QJsonObject{
+             {u"borderWidth"_s, 0},
+             {u"radius"_s, 0},
+             {u"separator"_s,
+              QJsonObject{
+                  {u"width"_s, 1},
+                  {u"inset"_s, 0},
+                  {u"colour"_s, colourRef(divider)},
+                  {u"opacity"_s, 100},
+              }},
+         }},
+        {u"splitter"_s,
+         QJsonObject{
+             {u"width"_s, 1},
+             {u"backgroundRadius"_s, 0},
+             {u"grip"_s,
+              QJsonObject{
+                  {u"length"_s, 0},
+                  {u"thickness"_s, 0},
+                  {u"margin"_s, 0},
+                  {u"cornerRadius"_s, 0},
+              }},
+             {u"normal"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, colourRef(divider)},
+                  {u"backgroundOpacity"_s, 100},
+                  {u"gripOpacity"_s, 0},
+              }},
+             {u"hovered"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, colourRef(accent)},
+                  {u"backgroundOpacity"_s, 75},
+                  {u"gripOpacity"_s, 0},
+              }},
+             {u"pressed"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, colourRef(accent)},
+                  {u"backgroundOpacity"_s, 100},
+                  {u"gripOpacity"_s, 0},
+              }},
+         }},
+        {u"header"_s,
+         QJsonObject{
+             {u"horizontalPadding"_s, 8},
+             {u"verticalPadding"_s, 5},
+             {u"minimumThickness"_s, 24},
+             {u"emptyColour"_s, roleRef(u"Base"_s)},
+             {u"normal"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"Base"_s)},
+                  {u"backgroundOpacity"_s, 100},
+                  {u"foregroundColour"_s, roleRef(u"PlaceholderText"_s)},
+              }},
+             {u"hovered"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"Base"_s)},
+                  {u"tintColour"_s, roleRef(u"Midlight"_s)},
+                  {u"tintOpacity"_s, 35},
+                  {u"foregroundColour"_s, roleRef(u"WindowText"_s)},
+              }},
+             {u"sorted"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"Base"_s)},
+                  {u"foregroundColour"_s, roleRef(u"WindowText"_s)},
+              }},
+             {u"border"_s,
+              QJsonObject{
+                  {u"width"_s, 1},
+                  {u"colour"_s, colourRef(divider)},
+                  {u"opacity"_s, 100},
+                  {u"shadingOpacity"_s, 0},
+              }},
+             {u"separator"_s,
+              QJsonObject{
+                  {u"width"_s, 1},
+                  {u"inset"_s, 5},
+                  {u"colour"_s, colourRef(divider)},
+                  {u"opacity"_s, 70},
+              }},
+         }},
+        {u"itemView"_s,
+         QJsonObject{
+             {u"verticalPadding"_s, 4},
+             {u"textPadding"_s, 8},
+             {u"treeTextPadding"_s, 6},
+             {u"horizontalInset"_s, 6},
+             {u"verticalInset"_s, 1},
+             {u"radius"_s, 6},
+             {u"normal"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"Base"_s)},
+                  {u"backgroundOpacity"_s, 0},
+                  {u"borderWidth"_s, 0},
+              }},
+             {u"alternate"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"AlternateBase"_s)},
+                  {u"backgroundOpacity"_s, 100},
+                  {u"borderWidth"_s, 0},
+              }},
+             {u"hovered"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"Midlight"_s)},
+                  {u"backgroundOpacity"_s, dark ? 45 : 55},
+                  {u"borderWidth"_s, 0},
+              }},
+             {u"selected"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"Highlight"_s)},
+                  {u"backgroundOpacity"_s, 100},
+                  {u"borderWidth"_s, 0},
+              }},
+             {u"selectedHovered"_s,
+              QJsonObject{
+                  {u"backgroundColour"_s, roleRef(u"Highlight"_s)},
+                  {u"backgroundOpacity"_s, 100},
+                  {u"backgroundLightness"_s, dark ? 110 : 94},
+                  {u"borderWidth"_s, 0},
+              }},
+             {u"focus"_s,
+              QJsonObject{
+                  {u"width"_s, 0},
+                  {u"keyboardOnly"_s, true},
+              }},
+         }},
+        {u"slider"_s,
+         QJsonObject{
+             {u"handleExtent"_s, 12},
+             {u"groove"_s,
+              QJsonObject{
+                  {u"normal"_s,
+                   QJsonObject{
+                       {u"thickness"_s, 4},
+                       {u"radius"_s, 2},
+                       {u"borderWidth"_s, 0},
+                       {u"reliefOpacity"_s, 0},
+                       {u"backgroundColour"_s, colourRef(grooveBg)},
+                       {u"filledColour"_s, colourRef(grooveFilled)},
+                   }},
+                  {u"hovered"_s,
+                   QJsonObject{
+                       {u"filledColour"_s, colourRef(accent)},
+                   }},
+                  {u"pressed"_s,
+                   QJsonObject{
+                       {u"filledColour"_s, colourRef(accent)},
+                   }},
+              }},
+             {u"normal"_s,
+              QJsonObject{
+                  {u"inset"_s, 3},
+                  {u"borderWidth"_s, 0},
+                  {u"cornerRadius"_s, 100},
+                  {u"backgroundColour"_s, colourRef(handleBg)},
+              }},
+             {u"hovered"_s,
+              QJsonObject{
+                  {u"inset"_s, 2},
+                  {u"borderWidth"_s, 1},
+                  {u"cornerRadius"_s, 100},
+                  {u"backgroundColour"_s, colourRef(u"#ffffff"_s)},
+                  {u"borderColour"_s, colourRef(handleBorder)},
+              }},
+             {u"pressed"_s,
+              QJsonObject{
+                  {u"inset"_s, 2},
+                  {u"borderWidth"_s, 1},
+                  {u"cornerRadius"_s, 100},
+                  {u"backgroundColour"_s, colourRef(accent)},
+                  {u"borderColour"_s, colourRef(accent)},
+              }},
+         }},
+        {u"lineEdit"_s,
+         QJsonObject{
+             {u"minimumHeight"_s, 28},
+             {u"horizontalPadding"_s, 10},
+             {u"verticalPadding"_s, 4},
+             {u"radius"_s, 7},
+             {u"normal"_s,
+              QJsonObject{
+                  {u"backgroundVisible"_s, true},
+                  {u"borderWidth"_s, 1},
+                  {u"backgroundColour"_s, colourRef(inputBg)},
+                  {u"borderColour"_s, colourRef(inputBorder)},
+              }},
+             {u"hovered"_s,
+              QJsonObject{
+                  {u"borderColour"_s, colourRef(inputHoverBorder)},
+              }},
+             {u"focused"_s,
+              QJsonObject{
+                  {u"borderWidth"_s, 1},
+                  {u"backgroundColour"_s, colourRef(inputFocusBg)},
+                  {u"borderColour"_s, colourRef(accent)},
+              }},
+         }},
+        {u"toolButton"_s,
+         QJsonObject{
+             {u"radius"_s, 6},
+             {u"flatBackground"_s, true},
+             {u"flatBorder"_s, true},
+             {u"normal"_s,
+              QJsonObject{
+                  {u"backgroundVisible"_s, false},
+                  {u"borderVisible"_s, false},
+              }},
+             {u"hovered"_s,
+              QJsonObject{
+                  {u"backgroundVisible"_s, true},
+                  {u"borderVisible"_s, false},
+                  {u"backgroundColour"_s, roleRef(u"Midlight"_s)},
+              }},
+             {u"pressed"_s,
+              QJsonObject{
+                  {u"backgroundVisible"_s, true},
+                  {u"borderVisible"_s, false},
+                  {u"backgroundColour"_s, roleRef(u"Light"_s)},
+              }},
+             {u"checked"_s,
+              QJsonObject{
+                  {u"backgroundVisible"_s, false},
+                  {u"borderVisible"_s, false},
+                  {u"tintIcon"_s, true},
+                  {u"iconColour"_s, colourRef(accent)},
+              }},
+         }},
+        {u"scrollBar"_s,
+         QJsonObject{
+             {u"width"_s, 10},
+             {u"minimumThumbLength"_s, 28},
+             {u"track"_s,
+              QJsonObject{
+                  {u"normal"_s, QJsonObject{{u"visible"_s, false}}},
+                  {u"hovered"_s, QJsonObject{{u"visible"_s, false}}},
+                  {u"pressed"_s, QJsonObject{{u"visible"_s, false}}},
+              }},
+             {u"normal"_s,
+              QJsonObject{
+                  {u"sideInset"_s, 2},
+                  {u"endInset"_s, 2},
+                  {u"cornerRadius"_s, 100},
+                  {u"opacity"_s, 45},
+                  {u"borderWidth"_s, 0},
+                  {u"backgroundColour"_s, colourRef(thumbBg)},
+              }},
+             {u"hovered"_s,
+              QJsonObject{
+                  {u"sideInset"_s, 2},
+                  {u"endInset"_s, 2},
+                  {u"cornerRadius"_s, 100},
+                  {u"opacity"_s, 75},
+                  {u"borderWidth"_s, 0},
+                  {u"backgroundColour"_s, colourRef(thumbHoverBg)},
+              }},
+             {u"pressed"_s,
+              QJsonObject{
+                  {u"sideInset"_s, 2},
+                  {u"endInset"_s, 2},
+                  {u"cornerRadius"_s, 100},
+                  {u"opacity"_s, 90},
+                  {u"borderWidth"_s, 0},
+                  {u"backgroundColour"_s, colourRef(thumbPressBg)},
+              }},
+             {u"autoHide"_s,
+              QJsonObject{
+                  {u"enabled"_s, true},
+                  {u"hideDelay"_s, 900},
+                  {u"fadeDuration"_s, 200},
+              }},
+         }},
+        {u"widgets"_s,
+         QJsonObject{
+             {u"Playlist"_s,
+              QJsonObject{
+                  {u"itemView"_s,
+                   QJsonObject{
+                       {u"verticalPadding"_s, 4},
+                       {u"horizontalInset"_s, 0},
+                       {u"verticalInset"_s, 0},
+                       {u"radius"_s, 0},
+                   }},
+              }},
+         }},
+    };
 }
 } // namespace
 
@@ -372,5 +697,53 @@ void ThemeRegistry::loadDefaults()
                               .toolTipBase       = 0xcdd6f4,
                               .toolTipText       = 0x1e1e2e,
                               .placeholderText   = 0x7f849c}));
+
+    auto appleMusicDark       = makeTheme(u"Apple Music Dark"_s, 11, 11,
+                                          {.windowText        = 0xebebf0,
+                                           .disabledText      = 0x7c7c82,
+                                           .button            = 0x323234,
+                                           .light             = 0x48484a,
+                                           .midlight          = 0x3a3a3c,
+                                           .dark              = 0x161617,
+                                           .mid               = 0x2c2c2e,
+                                           .base              = 0x1e1e1e,
+                                           .window            = 0x252526,
+                                           .shadow            = 0x0c0c0d,
+                                           .highlight         = 0xd9263c,
+                                           .disabledHighlight = 0x3a3a3c,
+                                           .highlightedText   = 0xffffff,
+                                           .link              = 0xfa233b,
+                                           .linkVisited       = 0xff6482,
+                                           .alternateBase     = 0x252525,
+                                           .toolTipBase       = 0x2c2c2e,
+                                           .toolTipText       = 0xf5f5f7,
+                                           .placeholderText   = 0x8e8e93,
+                                           .brightText        = 0xfa233b});
+    appleMusicDark.appearance = makeAppleMusicAppearance(true);
+    addDefaultItem(appleMusicDark);
+
+    auto appleMusicLight       = makeTheme(u"Apple Music Light"_s, 12, 12,
+                                           {.windowText        = 0x1d1d1f,
+                                            .disabledText      = 0x98989d,
+                                            .button            = 0xe8e8ed,
+                                            .light             = 0xffffff,
+                                            .midlight          = 0xefeff4,
+                                            .dark              = 0xc7c7cc,
+                                            .mid               = 0xdcdce0,
+                                            .base              = 0xffffff,
+                                            .window            = 0xf2f2f7,
+                                            .shadow            = 0xaeaeb2,
+                                            .highlight         = 0xfa233b,
+                                            .disabledHighlight = 0xd1d1d6,
+                                            .highlightedText   = 0xffffff,
+                                            .link              = 0xd60017,
+                                            .linkVisited       = 0xfa233b,
+                                            .alternateBase     = 0xf7f7f8,
+                                            .toolTipBase       = 0x1d1d1f,
+                                            .toolTipText       = 0xffffff,
+                                            .placeholderText   = 0x86868b,
+                                            .brightText        = 0xfa233b});
+    appleMusicLight.appearance = makeAppleMusicAppearance(false);
+    addDefaultItem(appleMusicLight);
 }
 } // namespace Fooyin
