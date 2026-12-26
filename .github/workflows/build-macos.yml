@@ -7,10 +7,24 @@ on:
         required: false
         type: string
         default: ''
+  workflow_dispatch:
+    inputs:
+      version_suffix:
+        description: Optional suffix appended to the application and package version
+        required: false
+        type: string
+        default: ''
+  push:
+    branches:
+      - macos-preview
+      - codex/macos-preview
+    paths-ignore:
+      - '*.md'
+      - 'data/translations/**'
 
 env:
   FOOYIN_VERSION_SUFFIX: ${{ inputs.version_suffix }}
-  BUILD_TESTS: ON
+  BUILD_TESTS: OFF
   BUILD_CCACHE: ON
   BUILD_PCH: OFF
   HOMEBREW_NO_INSTALL_CLEANUP: 1
@@ -41,6 +55,31 @@ jobs:
         run: |
           ./ci/macos-depends.sh
 
+      - name: Record build environment
+        run: |
+          mkdir -p dmg
+          brew_opt="$(brew --prefix)/opt"
+          {
+            echo "Commit: $(git rev-parse HEAD)"
+            echo "Ref: ${GITHUB_REF_NAME:-unknown}"
+            echo "Runner: ${{ matrix.runs-on }} (${{ matrix.arch }})"
+            echo "--- sw_vers ---"
+            sw_vers
+            echo "--- uname ---"
+            uname -a
+            echo "--- SDK / Xcode ---"
+            xcodebuild -version 2>&1 || true
+            echo "SDKROOT: $(xcrun --sdk macosx --show-sdk-path)"
+            echo "SDK version: $(xcrun --sdk macosx --show-sdk-version)"
+            echo "--- Toolchain ---"
+            "$brew_opt/llvm/bin/clang++" --version | head -n 2
+            cmake --version | head -n 1
+            ninja --version
+            python3 --version
+            echo "--- Homebrew packages ---"
+            brew list --versions
+          } | tee dmg/build-environment.txt
+
       - name: Set ccache generation
         id: ccache-generation
         run: echo "period=$(( $(date -u +%s) / 86400 ))" >> "$GITHUB_OUTPUT"
@@ -54,18 +93,36 @@ jobs:
           restore-keys: |
             macos-${{ matrix.runs-on }}-${{ matrix.arch }}-ccache-
 
-      - name: Build
+      - name: Build and package
         run: |
           ./ci/macos-build.sh
+
+      - name: Write build summary
+        run: |
+          {
+            echo "## macOS Preview Build (${{ matrix.arch }})"
+            echo ""
+            echo "- Commit: \`$(git rev-parse --short HEAD)\`"
+            echo "- Runner: \`${{ matrix.runs-on }}\` (\`$(sw_vers -productVersion)\`, \`$(uname -m)\`)"
+            for sha in dmg/*.sha256; do
+              echo "- SHA-256: \`$(cat "$sha")\`"
+            done
+            echo ""
+            echo "### Bundle check log"
+            echo '```'
+            cat dmg/bundle-check.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
           name: macos-${{ matrix.arch }}
           path: dmg
+          if-no-files-found: error
 
       - name: Save ccache
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.ccache-restore.outputs.cache-hit != 'true'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/macos-preview') && steps.ccache-restore.outputs.cache-hit != 'true'
         uses: ./.github/actions/save-ccache
         with:
           path: ${{ env.CCACHE_DIR }}

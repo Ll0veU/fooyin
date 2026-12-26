@@ -11,6 +11,7 @@ brew install \
     cmake \
     ccache \
     ninja \
+    pkgconf \
     glm \
     qt \
     qtkeychain \
@@ -20,7 +21,7 @@ brew install \
     mpg123 \
     opusfile \
     libvorbis \
-    icu4c@78 \
+    icu4c \
     sdl2 \
     libopenmpt \
     game-music-emu \
