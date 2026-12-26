@@ -29,6 +29,18 @@ codesign --display -dvvv "$app" 2>&1 | tee -a "$log_file"
 version_output="$(env -i HOME="$HOME" PATH=/usr/bin:/bin "$app/Contents/MacOS/fooyin" --version)"
 echo "Clean-env version check: $version_output" | tee -a "$log_file"
 
+if compgen -G "$app/Contents/Frameworks/libSDL2*.dylib" > /dev/null; then
+    py_bin="$(command -v python3)"
+    env -i HOME="$HOME" PATH=/usr/bin:/bin "$py_bin" - "$app" <<'PY'
+import ctypes, sys
+from pathlib import Path
+for lib in sorted((Path(sys.argv[1]) / 'Contents' / 'Frameworks').glob('libSDL2*.dylib')):
+    if not lib.is_symlink():
+        ctypes.CDLL(str(lib))
+PY
+    echo "Clean-env SDL2 runtime load check: OK" | tee -a "$log_file"
+fi
+
 plist="$app/Contents/Info.plist"
 app_version="$(awk '/^fooyin /{print $2; exit}' <<< "$version_output")"
 if [[ -z "$app_version" ]]; then

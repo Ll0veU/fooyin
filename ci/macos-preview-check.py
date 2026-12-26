@@ -161,6 +161,13 @@ def relocate(binary):
 # Fixpoint pass: normalize IDs and bundle any remaining Homebrew/Qt frameworks or dylibs
 while True:
     added = False
+    for sdl2 in frameworks.glob('libSDL2*.dylib'):
+        if not sdl2.is_symlink() and b'libSDL3.dylib' in sdl2.read_bytes():
+            source = find_brew_dylib('libSDL3.dylib')
+            if not source:
+                sys.exit('sdl2-compat requires libSDL3.dylib, but it was not found in Homebrew')
+            if ensure_dylib(source, 'libSDL3.dylib'):
+                added = True
     deps_map = all_dependencies(list_binaries())
     for binary, deps in deps_map.items():
         needs_relocate = False
