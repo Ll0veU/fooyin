@@ -84,7 +84,7 @@ if(OpusFile_FOUND AND NOT TARGET OpusFile::OpusFile)
         OpusFile::OpusFile
         PROPERTIES
             IMPORTED_LOCATION "${OpusFile_LIBRARY}"
-            INTERFACE_INCLUDE_DIRECTORIES "${OpusFile_ROOT_INCLUDE_DIR};${OpusFile_OPUS_INCLUDE_DIR}"
+            INTERFACE_INCLUDE_DIRECTORIES "${OpusFile_ROOT_INCLUDE_DIR};${OpusFile_OPUS_INCLUDE_DIR};${PC_OpusFile_INCLUDE_DIRS}"
             INTERFACE_LINK_LIBRARIES "${OpusFile_OGG_LIBRARY};${OpusFile_OPUS_LIBRARY}"
     )
 endif()
