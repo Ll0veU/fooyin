@@ -80,6 +80,26 @@ sudo dnf install \
     libcdio-paranoia-devel soundtouch-devel soxr-devel
 ```
 
+### macOS preview (unofficial)
+
+This local preview targets Apple Silicon with Xcode Command Line Tools and Homebrew.
+It includes both the native CoreAudio (Audio Queue) output from upstream commit `5ab89765f`
+and SDL2. Select either output in playback settings. The scripts do not update Homebrew or install packages.
+Install missing prerequisites as needed (the first configure also downloads third-party sources):
+
+```sh
+brew install cmake ninja pkgconf llvm qt icu4c libarchive taglib ffmpeg sdl2 bison flex
+./ci/macos-preview.sh
+./ci/macos-preview-package.sh
+```
+
+The build uses `build-macos-preview` and accepts extra CMake configure arguments.
+Set `QT_ROOT` or `ICU_ROOT` for alternate prefixes. Use a fresh build directory after
+changing compilers or dependency versions. Optional plugins depend on installed libraries.
+The packaging step needs Python 3.9+ and creates a DMG with an ad-hoc signed app for local testing,
+not a notarized release. The deployment target alone does not guarantee that all bundled
+Homebrew libraries run on older macOS versions.
+
 ### Windows
 
 Official fooyin Windows builds use MSVC.

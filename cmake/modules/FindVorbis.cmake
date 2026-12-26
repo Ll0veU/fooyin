@@ -55,7 +55,7 @@ if(Vorbis_FOUND AND NOT TARGET Vorbis::VorbisFile)
         PROPERTIES
             IMPORTED_LOCATION "${VorbisFile_LIBRARY}"
             INTERFACE_COMPILE_OPTIONS "${PC_Vorbis_CFLAGS_OTHER}"
-            INTERFACE_INCLUDE_DIRECTORIES "${Vorbis_INCLUDE_DIR}"
+            INTERFACE_INCLUDE_DIRECTORIES "${Vorbis_INCLUDE_DIR};${PC_Vorbis_INCLUDE_DIRS}"
             INTERFACE_LINK_LIBRARIES "${Vorbis_LIBRARY};${Vorbis_OGG_LIBRARY}"
     )
 endif()

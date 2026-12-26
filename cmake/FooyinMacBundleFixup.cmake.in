@@ -13,7 +13,11 @@ set(ICU_DATA_BUNDLE_NAME "@FOOYIN_ICU_DATA_LIBRARY_NAME@")
 
 file(MAKE_DIRECTORY "${FRAMEWORKS_DIR}")
 
-set(macdeployqt_args "${APP_BUNDLE_DIR}" -appstore-compliant -always-overwrite -no-codesign)
+set(macdeployqt_args "${APP_BUNDLE_DIR}" -appstore-compliant -always-overwrite)
+execute_process(COMMAND "@MACDEPLOYQT_EXECUTABLE@" -h OUTPUT_VARIABLE deploy_help ERROR_VARIABLE deploy_help)
+if(deploy_help MATCHES "-no-codesign")
+    list(APPEND macdeployqt_args -no-codesign)
+endif()
 
 file(GLOB fooyin_plugin_binaries LIST_DIRECTORIES FALSE "${PLUGINS_DIR}/*")
 foreach(plugin_binary IN LISTS fooyin_plugin_binaries)
